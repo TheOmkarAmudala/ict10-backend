@@ -58,7 +58,9 @@ function createApp() {
   app.use((req, res, next) => { if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) req.body = sanitize(req.body); next(); });
 
   const api = express.Router();
-  for (const name of MODULES) {
+  // Demo sign-in and sample data for browser testing; never mounted in production.
+  const modules = config.isProd ? MODULES : [...MODULES, 'devtools'];
+  for (const name of modules) {
     const mod = require(`./modules/${name}`); // eslint-disable-line global-require
     for (const router of mod.routers) api.use(router);
   }

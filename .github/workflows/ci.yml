@@ -47,6 +47,30 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  frontend:
+    # The React API tester in frontend/: unit and component tests, then a production build.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - name: Install the backend (the frontend tests start it and send every API)
+        run: npm ci
+        working-directory: .
+      - run: npm ci
+      - name: Check the bundled OpenAPI copy matches docs/openapi.json
+        run: npm run sync-spec && git diff --exit-code src/spec/openapi.json
+      - run: npm test
+      - run: npm run build
+
   docker:
     runs-on: ubuntu-latest
     steps:

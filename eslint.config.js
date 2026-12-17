@@ -3,7 +3,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/', 'coverage/', 'reports/', '.stryker-tmp/', 'docs/'] },
+  { ignores: ['node_modules/', 'coverage/', 'reports/', '.stryker-tmp/', 'docs/', 'frontend/'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],

@@ -63,6 +63,9 @@
       "name": "Campaigns"
     },
     {
+      "name": "Dev Tools (non-production)"
+    },
+    {
       "name": "Fixtures, Scoring & Results"
     },
     {
@@ -39225,6 +39228,175 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/dev/login": {
+      "post": {
+        "tags": [
+          "Dev Tools (non-production)"
+        ],
+        "summary": "Sign in as a demo user of any role (non-production only)",
+        "operationId": "postDevLogin",
+        "description": "Creates the demo account for the role on first use and returns a token, so every role-protected endpoint can be tried without the OTP or MFA steps. Pass `franchiseIds` or `brandIds` to link a franchise owner, team manager or brand user to records. This route does not exist when NODE_ENV=production.\n\n**Access:** public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business rule not met",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "fan",
+                      "player",
+                      "franchise_owner",
+                      "team_manager",
+                      "brand",
+                      "umpire",
+                      "scorer",
+                      "media",
+                      "medical",
+                      "finance",
+                      "admin",
+                      "super_admin"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "franchiseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "maxLength": 64
+                    }
+                  },
+                  "brandIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/dev/seed": {
+      "post": {
+        "tags": [
+          "Dev Tools (non-production)"
+        ],
+        "summary": "Add sample league data (non-production only)",
+        "operationId": "postDevSeed",
+        "description": "Adds a season, a state with two districts, a hub, two franchises, a venue and a kit product, the same sample data as `npm run seed:demo`. Running it again returns the records it made the first time instead of adding copies.\n\n**Access:** public.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business rule not met",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
       }
     }
   }
