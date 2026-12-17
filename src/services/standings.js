@@ -111,4 +111,27 @@ async function leaderboards(seasonId, limit = 10) {
   };
 }
 
-module.exports = { rulesFor, inningsFor, table, playerStats, leaderboards, displayNames };
+/** Season totals for one team from finalised matches: results, runs for and against, recent form. */
+async function teamStats(seasonId, franchiseId) {
+  const fixtures = await col('fixtures').find({ seasonId, status: 'finalised', $or: [{ teamAId: franchiseId }, { teamBId: franchiseId }] }, { sort: { startTime: 1 } });
+  const out = { played: 0, won: 0, lost: 0, tied: 0, noResult: 0, runsFor: 0, runsAgainst: 0, wicketsTaken: 0, wicketsLost: 0, highestTotal: null, lowestTotal: null, form: [] };
+  for (const fx of fixtures) {
+    out.played++;
+    const r = fx.result || {};
+    let letter = 'N';
+    if (r.type === 'tie') { out.tied++; letter = 'T'; } else if (!r.winnerId) out.noResult++;
+    else if (r.winnerId === franchiseId) { out.won++; letter = 'W'; } else { out.lost++; letter = 'L'; }
+    out.form.push(letter);
+    for (const inn of fx.finalInnings || []) {
+      if (inn.battingTeamId === franchiseId) {
+        out.runsFor += inn.runs || 0; out.wicketsLost += inn.wickets || 0;
+        out.highestTotal = out.highestTotal === null ? inn.runs : Math.max(out.highestTotal, inn.runs);
+        out.lowestTotal = out.lowestTotal === null ? inn.runs : Math.min(out.lowestTotal, inn.runs);
+      } else if (inn.bowlingTeamId === franchiseId) { out.runsAgainst += inn.runs || 0; out.wicketsTaken += inn.wickets || 0; }
+    }
+  }
+  out.form = out.form.slice(-5);
+  return out;
+}
+
+module.exports = { rulesFor, inningsFor, table, playerStats, leaderboards, displayNames, teamStats, emptyStats, addMatch, finish };

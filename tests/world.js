@@ -79,3 +79,32 @@ async function addSquadPlayer(world, { team, district, owner, name, jerseyNumber
 }
 
 module.exports = { buildWorld, registerPlayer, addSquadPlayer, registrationBody };
+
+/**
+ * Inserts a finalised league match straight into the store (for stats tests that do not
+ * need to replay ball-by-ball scoring). Team A bats first.
+ */
+async function seedFinalisedMatch(world, { winner = 'A', runsA = 120, runsB = 100, batterA, bowlerB, startOffsetDays = -2, type = 'win' } = {}) {
+  const db = require('../src/db'); // eslint-disable-line global-require
+  const crypto = require('crypto'); // eslint-disable-line global-require
+  const A = world.teamA._id; const B = world.teamB._id;
+  const fid = crypto.randomUUID();
+  const winnerId = winner === 'A' ? A : B;
+  const batting = batterA ? { [batterA]: { runs: 45, balls: 20, fours: 4, sixes: 3, out: true, howOut: { kind: 'caught', fielderId: bowlerB } } } : {};
+  const bowling = bowlerB ? { [bowlerB]: { legalBalls: 12, runs: 18, wickets: 2 } } : {};
+  const result = type === 'win' ? { type: 'win', winnerId, loserId: winnerId === A ? B : A, summary: 'won' } : { type, winnerId: null, summary: type };
+  await db.col('fixtures').insertOne({
+    _id: fid, seasonId: world.season._id, stage: 'league', teamAId: A, teamBId: B, startTime: h.daysFromNow(startOffsetDays), status: 'finalised', locked: true,
+    matchNo: Math.floor(Math.random() * 1e6), officials: [], result, finalisedAt: new Date(), completedAt: new Date(),
+    finalInnings: [
+      { number: 1, battingTeamId: A, bowlingTeamId: B, runs: runsA, wickets: 4, legalBalls: 60, batting, bowling: {} },
+      { number: 2, battingTeamId: B, bowlingTeamId: A, runs: runsB, wickets: 7, legalBalls: 60, batting: {}, bowling },
+    ],
+  });
+  const xi = (ids) => ids.filter(Boolean);
+  await db.col('team_sheets').insertOne({ _id: crypto.randomUUID(), fixtureId: fid, franchiseId: A, playingXI: xi([batterA]), status: 'verified' });
+  await db.col('team_sheets').insertOne({ _id: crypto.randomUUID(), fixtureId: fid, franchiseId: B, playingXI: xi([bowlerB]), status: 'verified' });
+  return fid;
+}
+
+module.exports.seedFinalisedMatch = seedFinalisedMatch;

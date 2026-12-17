@@ -7,7 +7,20 @@
 const { Query, Aggregator, update: applyUpdate } = require('mingo');
 const crypto = require('crypto');
 
-const clone = (v) => (v === undefined ? v : structuredClone(v));
+/**
+ * Deep copy that keeps Dates as Dates of this realm (structuredClone returns Dates from another
+ * realm under test runners, which breaks date equality in queries).
+ */
+function clone(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (Object.prototype.toString.call(v) === '[object Date]') return new Date(v.getTime());
+  if (Buffer.isBuffer(v)) return Buffer.from(v);
+  if (Object.prototype.toString.call(v) === '[object RegExp]') return new RegExp(v.source, v.flags);
+  if (Array.isArray(v)) return v.map(clone);
+  const out = {};
+  for (const [k, val] of Object.entries(v)) if (val !== undefined) out[k] = clone(val);
+  return out;
+}
 
 function dupError(index) {
   const e = new Error(`E11000 duplicate key error index: ${index}`);
