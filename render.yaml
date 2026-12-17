@@ -1,0 +1,30 @@
+# Render Blueprint: in Render, choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: ict10-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Paste your MongoDB connection string (for example a free MongoDB Atlas cluster) when Render asks.
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: iclt10
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MEDIA_SIGNING_SECRET
+        generateValue: true
+      # Replace these two with your payment gateway's real values when you connect one.
+      - key: PAYMENT_GATEWAY_KEY_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
