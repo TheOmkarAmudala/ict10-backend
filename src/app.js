@@ -3,12 +3,13 @@ const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const morgan = require('morgan');
+const compression = require('compression');
 const { rateLimit } = require('express-rate-limit');
 const swaggerUi = require('swagger-ui-express');
 const config = require('./config');
 const { errorHandler, notFound } = require('./lib/errors');
 const { buildOpenApi } = require('./docs/openapi');
+const { requestLogger } = require('./lib/logger');
 
 const MODULES = ['public', 'auth', 'seasons', 'geography', 'franchises', 'registrations', 'payments', 'matches', 'officials', 'brands', 'campaigns', 'media', 'cases', 'comms', 'admin', 'site', 'privacy', 'learning', 'finance', 'teamops', 'stats', 'officialops', 'brandops', 'discipline', 'mediaops', 'commsops'];
 const API_BASE = '/api/v1';
@@ -50,14 +51,15 @@ function createApp() {
   // Cross-origin resource policy is relaxed so a frontend on another domain can show images and files served by the API.
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors(corsOptions()));
-  if (!config.isTest) app.use(morgan(config.isProd ? 'combined' : 'dev'));
+  app.use(requestLogger);
+  app.use(compression());
   app.use(API_BASE, rateLimit({ windowMs: config.rateLimit.windowMs, limit: config.rateLimit.max, standardHeaders: 'draft-7', legacyHeaders: false }));
   app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf.toString('utf8'); } }));
   app.use((req, res, next) => { if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) req.body = sanitize(req.body); next(); });
 
   const api = express.Router();
   for (const name of MODULES) {
-    const mod = require(`./modules/${name}`); // eslint-disable-line global-require, import/no-dynamic-require
+    const mod = require(`./modules/${name}`); // eslint-disable-line global-require
     for (const router of mod.routers) api.use(router);
   }
   app.use(API_BASE, api);

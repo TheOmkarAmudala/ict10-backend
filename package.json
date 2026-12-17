@@ -10,13 +10,19 @@
     "test:coverage": "jest --runInBand --coverage",
     "seed": "node scripts/seed.js",
     "seed:demo": "node scripts/seed.js --demo",
-    "docs:export": "node scripts/export-openapi.js"
+    "docs:export": "node scripts/export-openapi.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test:mutation": "stryker run",
+    "test:mutation:core": "stryker run --mutate \"src/lib/**/*.js,src/services/**/*.js\"",
+    "check": "npm run lint && npm run test:coverage"
   },
   "keywords": [],
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^4.22.3",
@@ -27,10 +33,14 @@
     "jsonwebtoken": "^9.0.3",
     "mingo": "^7.2.8",
     "mongodb": "^7.10.1",
-    "morgan": "^1.12.1",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/jest-runner": "^10.1.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "jest": "^30.5.2",
     "supertest": "^7.3.2"
   },
@@ -47,7 +57,19 @@
     "testTimeout": 60000,
     "coveragePathIgnorePatterns": [
       "/node_modules/",
-      "/tests/"
+      "/tests/",
+      "/.stryker-tmp/"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 93,
+        "branches": 80,
+        "functions": 90,
+        "lines": 95
+      }
+    },
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.stryker-tmp/"
     ]
   },
   "private": true

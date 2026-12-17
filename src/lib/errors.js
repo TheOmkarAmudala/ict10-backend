@@ -24,7 +24,7 @@ function errorHandler(err, req, res, _next) { // eslint-disable-line no-unused-v
   if (err && err.code === 11000) return send(409, { code: 'DUPLICATE', message: 'A record with these unique values already exists' });
   if (err && err.type === 'entity.parse.failed') return send(400, { code: 'BAD_JSON', message: 'Request body is not valid JSON' });
   if (err && err.type === 'entity.too.large') return send(413, { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' });
-  if (process.env.NODE_ENV !== 'test') console.error(req.id, err); // eslint-disable-line no-console
+  require('./logger').logger.error('Unhandled error', { requestId: req.id, method: req.method, path: req.originalUrl.split('?')[0], err }); // eslint-disable-line global-require
   return send(500, { code: 'INTERNAL', message: 'Unexpected server error' });
 }
 

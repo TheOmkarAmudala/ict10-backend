@@ -21,6 +21,9 @@ services:
         generateValue: true
       - key: MEDIA_SIGNING_SECRET
         generateValue: true
+      # Encrypts officials' bank account numbers at rest. Keep it safe: data encrypted with it cannot be read without it.
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
       # Replace these two with your payment gateway's real values when you connect one.
       - key: PAYMENT_GATEWAY_KEY_SECRET
         generateValue: true
