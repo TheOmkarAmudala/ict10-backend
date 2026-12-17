@@ -9,7 +9,7 @@ reports, a partner data API and the admin back office.
 
 - **Stack:** Node.js 22, Express 4, MongoDB (official driver), Joi validation, JWT auth
 - **Size:** 345 endpoints under `/api/v1` (plus the partner API under `/api/v1/partner/v1`), grouped into 36 Swagger tags
-- **Tests:** 171 automated tests (Jest + Supertest); every one of the 345 endpoints is called, coverage about 95% of statements, mutation testing with Stryker
+- **Tests:** 211 automated tests (Jest + Supertest); every one of the 345 endpoints is called, coverage about 96% of statements and 98% of lines, mutation score 89% on the shared libraries and services (Stryker)
 - **Production:** JSON logs with request ids, graceful shutdown, gzip, indexes for every hot query, Dockerfile, GitHub Actions CI, ESLint
 - **Docs:** Swagger UI at `/api/docs`, raw OpenAPI 3.0 at `/api/openapi.json`, and a static copy in `docs/openapi.json`
 
@@ -40,7 +40,7 @@ SEED_ADMIN_PASSWORD='a-long-password' npm run seed        # add --demo via `npm 
 | `npm test` | Run all tests and check every documented endpoint was called |
 | `npm run test:coverage` | Tests with a coverage report; fails below 93% statements, 80% branches, 90% functions, 95% lines |
 | `npm run test:mutation` | Stryker mutation testing over `src/lib`, `src/services` and `src/modules` (slow: run it in CI) |
-| `npm run test:mutation:core` | Mutation testing of the shared libraries and services only (about 30 minutes) |
+| `npm run test:mutation:core` | Mutation testing of the shared libraries and services only (about an hour; last score 89.4%) |
 | `npm run lint` | ESLint |
 | `npm run check` | Lint, then tests with coverage |
 | `npm run seed` / `seed:demo` | Create the first super admin, optionally with demo league data |
@@ -124,8 +124,8 @@ documented endpoint was never called, and `npm run test:coverage` fails if cover
 
 Mutation testing (Stryker) changes the code in small ways, such as flipping a condition, and checks
 that some test fails each time. `npm run test:mutation:core` runs it over the shared libraries and
-services; the full run over every module takes a few hours, so CI runs it weekly and on demand and
-keeps the HTML report as a build artifact.
+services; the full run over every module takes a few hours, so CI runs it only when started by hand
+(Actions > CI > Run workflow) and keeps the HTML report as a build artifact.
 
 Tests use the in-memory store by default. To run them against a real, throwaway MongoDB:
 

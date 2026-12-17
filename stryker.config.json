@@ -19,7 +19,7 @@
   "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
   "thresholds": { "high": 80, "low": 65, "break": 60 },
   "timeoutMS": 20000,
-  "concurrency": 4,
+  "concurrency": 3,
   "tempDirName": ".stryker-tmp",
   "cleanTempDir": "always"
 }
