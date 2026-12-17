@@ -525,4 +525,4 @@ admin.post('/score-corrections/:id/decision', {
   res.json(after);
 });
 
-module.exports = { routers: [fx.router, seasons.router, admin.router], loadFixture, assertOfficial, assignedAs, hasRole };
+module.exports = { routers: [fx.router, seasons.router, admin.router], loadFixture, assertOfficial, assignedAs, hasRole, scoreboard };

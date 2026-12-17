@@ -20,6 +20,8 @@ const config = {
     webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || 'dev-webhook-secret',
   },
   mediaSigningSecret: process.env.MEDIA_SIGNING_SECRET || 'dev-media-signing-secret',
+  // Encrypts sensitive fields at rest (officials' bank account numbers). AES-256-GCM, key derived with SHA-256.
+  dataEncryptionKey: process.env.DATA_ENCRYPTION_KEY || 'dev-data-encryption-key',
   mediaUrlTtlSeconds: Number(process.env.MEDIA_URL_TTL_SECONDS) || 900,
   otp: {
     ttlSeconds: 300,
@@ -40,7 +42,7 @@ const config = {
 };
 
 if (isProd) {
-  const defaults = ['jwtSecret', 'mediaSigningSecret'];
+  const defaults = ['jwtSecret', 'mediaSigningSecret', 'dataEncryptionKey'];
   for (const k of defaults) {
     if (String(config[k]).startsWith('dev-')) throw new Error(`Set a real secret for ${k} in production`);
   }

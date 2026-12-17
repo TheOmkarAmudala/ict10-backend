@@ -66,17 +66,8 @@ admin.get('/notification-templates', { summary: 'Message templates', roles: ['ad
   res.json({ items: await col('notification_templates').find({}, { sort: { key: 1 } }) });
 });
 
-admin.post('/announcements', {
-  summary: 'Send an announcement to an audience (respects opt-outs; no marketing to minors)', roles: ['admin'],
-  body: Joi.object({
-    templateKey: Joi.string().required(), vars: Joi.object().pattern(Joi.string(), Joi.alternatives(Joi.string(), Joi.number())).default({}),
-    audience: Joi.object({ roles: Joi.array().items(Joi.string()), seasonId: S.id, franchiseId: S.id, favouriteFranchiseId: S.id }).min(1).required(),
-    dryRun: Joi.boolean().default(false),
-  }),
-}, async (req, res) => {
-  const t = await col('notification_templates').findOne({ key: req.body.templateKey });
-  if (!t) throw E.notFound('Template');
-  const a = req.body.audience;
+/** Who an announcement reaches, after opt-outs and the no-marketing-to-minors rule. Used by announcements, segments and scheduled sends. */
+async function resolveRecipients(t, a) {
   const f = { status: 'active' };
   if (a.roles) f.roles = { $in: a.roles };
   if (a.favouriteFranchiseId) f['preferences.favouriteFranchiseIds'] = a.favouriteFranchiseId;
@@ -99,6 +90,20 @@ admin.post('/announcements', {
     if (t.channel === 'whatsapp' && !p.whatsapp) { skipped.optedOut++; return false; }
     return true;
   });
+  return { recipients, skipped };
+}
+
+admin.post('/announcements', {
+  summary: 'Send an announcement to an audience (respects opt-outs; no marketing to minors)', roles: ['admin'],
+  body: Joi.object({
+    templateKey: Joi.string().required(), vars: Joi.object().pattern(Joi.string(), Joi.alternatives(Joi.string(), Joi.number())).default({}),
+    audience: Joi.object({ roles: Joi.array().items(Joi.string()), seasonId: S.id, franchiseId: S.id, favouriteFranchiseId: S.id }).min(1).required(),
+    dryRun: Joi.boolean().default(false),
+  }),
+}, async (req, res) => {
+  const t = await col('notification_templates').findOne({ key: req.body.templateKey });
+  if (!t) throw E.notFound('Template');
+  const { recipients, skipped } = await resolveRecipients(t, req.body.audience);
   if (!req.body.dryRun) {
     for (const u of recipients) await sendMessage({ userId: u._id, channel: t.channel, subject: render(t.subject, req.body.vars), body: render(t.body, req.body.vars), category: t.category, meta: { templateKey: t.key } });
     await audit(req.user, 'announcement.send', 'notification_template', t._id, { after: { recipients: recipients.length, skipped } });
@@ -218,4 +223,4 @@ admin.post('/policies', {
   res.status(201).json(doc);
 });
 
-module.exports = { routers: [notif.router, support.router, news.router, policies.router, admin.router], POLICY_KEYS };
+module.exports = { resolveRecipients, CHANNELS, CATEGORIES, routers: [notif.router, support.router, news.router, policies.router, admin.router], POLICY_KEYS };

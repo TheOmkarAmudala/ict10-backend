@@ -10,7 +10,7 @@ const config = require('./config');
 const { errorHandler, notFound } = require('./lib/errors');
 const { buildOpenApi } = require('./docs/openapi');
 
-const MODULES = ['public', 'auth', 'seasons', 'geography', 'franchises', 'registrations', 'payments', 'matches', 'officials', 'brands', 'campaigns', 'media', 'cases', 'comms', 'admin', 'site', 'privacy', 'learning', 'finance', 'teamops'];
+const MODULES = ['public', 'auth', 'seasons', 'geography', 'franchises', 'registrations', 'payments', 'matches', 'officials', 'brands', 'campaigns', 'media', 'cases', 'comms', 'admin', 'site', 'privacy', 'learning', 'finance', 'teamops', 'stats', 'officialops', 'brandops', 'discipline', 'mediaops', 'commsops'];
 const API_BASE = '/api/v1';
 
 /** CORS for browser frontends: any origin unless CORS_ORIGINS lists some, cookies allowed, preflight cached for a day. */

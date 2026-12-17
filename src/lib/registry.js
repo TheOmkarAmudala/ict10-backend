@@ -49,7 +49,8 @@ function createRouter(base, tag) {
     registry.push(entry);
     const key = routeKey(method, fullPath);
     const chain = [(req, res, next) => { hits.add(key); next(); }];
-    if (spec.roles) chain.push(authenticate, requireRoles(...spec.roles));
+    if (spec.apiKey) chain.push(require('./apikeys').apiKeyAuth(spec.apiKey)); // eslint-disable-line global-require
+    else if (spec.roles) chain.push(authenticate, requireRoles(...spec.roles));
     else if (spec.auth) chain.push(authenticate);
     else if (spec.optionalAuth) chain.push(optionalAuth);
     chain.push(validator(spec));
