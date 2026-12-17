@@ -34,7 +34,9 @@ const config = {
     windowMs: 15 * 60 * 1000,
     max: Number(process.env.RATE_LIMIT_MAX) || (env === 'test' ? 100000 : 600),
   },
-  corsOrigins: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
+  // Empty or "*" => any website may call the API (handy while the frontend is being built).
+  // Set a comma-separated list of origins to lock it down, e.g. https://iclt10.in,https://admin.iclt10.in
+  corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()).filter((o) => o && o !== '*'),
 };
 
 if (isProd) {

@@ -119,6 +119,15 @@ These adapters have working mock implementations and a single place to plug in t
 - **Storage and virus scan** (`src/services/storage.js`): signed upload/download URLs; files are kept locally
 - **SMS, email and WhatsApp** (`src/lib/notify.js`): messages are recorded, not sent
 
+## Calling the API from a frontend
+
+- CORS is open to every website while `CORS_ORIGINS` is empty (the demo's setting). Preflight requests are answered and cached for a day, cookies are allowed, and `Authorization`, `Idempotency-Key` and `X-Request-Id` headers are accepted.
+- Send the token as `Authorization: Bearer <token>` (from `/auth/otp/verify`, `/auth/login` or `/auth/mfa/verify`).
+- Every response carries `X-Request-Id`, and every error has the same shape: `{ "error": { "code", "message", "details", "requestId" } }`.
+- Downloads (receipts, CSV exports, the data export) set `Content-Disposition`, which the browser can read.
+- Images and files served by the API can be shown on another domain.
+- For launch, set `CORS_ORIGINS` to the real site addresses, comma-separated.
+
 ## Deploy on Render
 
 `render.yaml` describes the service. In Render, choose **New > Blueprint**, pick this repository, and

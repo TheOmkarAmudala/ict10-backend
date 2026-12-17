@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -11,6 +12,19 @@ const { buildOpenApi } = require('./docs/openapi');
 
 const MODULES = ['public', 'auth', 'seasons', 'geography', 'franchises', 'registrations', 'payments', 'matches', 'officials', 'brands', 'campaigns', 'media', 'cases', 'comms', 'admin'];
 const API_BASE = '/api/v1';
+
+/** CORS for browser frontends: any origin unless CORS_ORIGINS lists some, cookies allowed, preflight cached for a day. */
+function corsOptions(origins = config.corsOrigins) {
+  return {
+    origin: origins.length ? origins : true,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Request-Id', 'X-API-Key', 'X-Gateway-Signature', 'Accept', 'Accept-Language'],
+    exposedHeaders: ['Content-Disposition', 'X-Request-Id', 'RateLimit', 'RateLimit-Policy', 'Retry-After', 'Location'],
+    maxAge: 86400,
+    optionsSuccessStatus: 204,
+  };
+}
 
 /** Strip keys that start with $ or contain a dot, so request bodies cannot inject MongoDB operators. */
 function sanitize(v) {
@@ -27,8 +41,15 @@ function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(helmet({ contentSecurityPolicy: false }));
-  app.use(cors(config.corsOrigins.length ? { origin: config.corsOrigins, credentials: true } : {}));
+  app.use((req, res, next) => {
+    const incoming = req.get('X-Request-Id');
+    req.id = incoming && /^[\w.:-]{1,64}$/.test(incoming) ? incoming : crypto.randomUUID();
+    res.set('X-Request-Id', req.id);
+    next();
+  });
+  // Cross-origin resource policy is relaxed so a frontend on another domain can show images and files served by the API.
+  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(cors(corsOptions()));
   if (!config.isTest) app.use(morgan(config.isProd ? 'combined' : 'dev'));
   app.use(API_BASE, rateLimit({ windowMs: config.rateLimit.windowMs, limit: config.rateLimit.max, standardHeaders: 'draft-7', legacyHeaders: false }));
   app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf.toString('utf8'); } }));
@@ -51,4 +72,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, API_BASE, MODULES, sanitize };
+module.exports = { createApp, API_BASE, MODULES, sanitize, corsOptions };
