@@ -14,6 +14,7 @@ const NAV = [
   ['/sponsors', 'Sponsors'],
   ['/learn', 'Learn'],
   ['/about', 'About'],
+  ['/organisation', 'Organisation'],
 ];
 
 function Logo() {
@@ -72,6 +73,7 @@ function AccountMenu() {
         <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-white/10 bg-royal-800 p-2 shadow-xl">
           <div className="px-3 py-2 text-xs text-royal-200">{(user.roles || []).map(label).join(', ')}</div>
           <Link className="block rounded-lg px-3 py-2 text-sm hover:bg-white/10" to="/account">My account</Link>
+          {has('admin') && <Link className="block rounded-lg px-3 py-2 text-sm hover:bg-white/10" to="/league-setup">League setup</Link>}
           {staff && <Link className="block rounded-lg px-3 py-2 text-sm hover:bg-white/10" to="/portal">Workspace</Link>}
           <Link className="block rounded-lg px-3 py-2 text-sm hover:bg-white/10" to="/self-test">API self-test</Link>
           <button type="button" className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10" onClick={signOut}>Sign out</button>
@@ -129,6 +131,7 @@ export default function Layout() {
               <li><Link to="/support">Support</Link></li>
               <li><Link to="/policies">Policies</Link></li>
               <li><Link to="/sponsors">Partner with us</Link></li>
+              <li><Link to="/organisation">Organisation structure</Link></li>
               <li><Link to="/about">About and contact</Link></li>
             </ul>
           </div>
@@ -136,6 +139,7 @@ export default function Layout() {
             <h3 className="label">For developers</h3>
             <ul className="space-y-1 text-sm text-royal-100">
               <li><Link to="/self-test">API self-test</Link></li>
+              <li><Link to="/league-setup">League setup (admin)</Link></li>
               <li><Link to="/portal">Workspace (every API)</Link></li>
               <li><a href={`${getBase()}/api/docs`} target="_blank" rel="noreferrer">Swagger docs</a></li>
             </ul>

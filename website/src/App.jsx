@@ -14,6 +14,8 @@ import Account from './pages/Account.jsx';
 import Support from './pages/Support.jsx';
 import { Portal, PortalArea } from './pages/Portal.jsx';
 import SelfTest from './pages/SelfTest.jsx';
+import Organisation from './pages/Organisation.jsx';
+import LeagueSetup from './pages/LeagueSetup.jsx';
 import { Page, Card } from './components/ui.jsx';
 
 function NotFound() {
@@ -50,6 +52,8 @@ export function AppRoutes() {
         <Route path="portal" element={<Portal />} />
         <Route path="portal/:tag" element={<PortalArea />} />
         <Route path="self-test" element={<SelfTest />} />
+        <Route path="organisation" element={<Organisation />} />
+        <Route path="league-setup" element={<LeagueSetup />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
