@@ -19,7 +19,7 @@ const NAV = [
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 font-black tracking-tight" aria-label="ICL T10 home">
+    <Link to="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-black tracking-tight" aria-label="ICL T10 home">
       <span className="grid h-9 w-9 place-items-center rounded-full bg-amber-400 text-sm text-royal-950">T10</span>
       <span className="text-lg">ICL <span className="text-amber-300">T10</span></span>
     </Link>
