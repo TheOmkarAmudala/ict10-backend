@@ -69,12 +69,10 @@
       }
     },
     "modulePathIgnorePatterns": [
-      "<rootDir>/.stryker-tmp/",
-      "<rootDir>/frontend/"
+      "<rootDir>/.stryker-tmp/"
     ],
     "testPathIgnorePatterns": [
-      "/node_modules/",
-      "<rootDir>/frontend/"
+      "/node_modules/"
     ]
   },
   "private": true

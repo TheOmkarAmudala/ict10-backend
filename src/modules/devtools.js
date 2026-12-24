@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Demo helpers for testing the API from a browser (the API tester frontend, Swagger, Postman).
+ * Demo helpers for testing the API from a browser (Swagger, Postman).
  * Loaded only outside production: src/app.js never mounts this module when NODE_ENV=production,
  * in the same way that OTPs are only returned in responses outside production.
  */

@@ -1,7 +1,0 @@
-@import "tailwindcss";
-
-@theme {
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.scroll-thin { scrollbar-width: thin; }

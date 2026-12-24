@@ -12,7 +12,6 @@ reports, a partner data API and the admin back office.
 - **Tests:** 215 automated tests (Jest + Supertest); every documented endpoint is called (347 outside production, counting the two Dev Tools routes), coverage about 96% of statements and 98% of lines, mutation score 89% on the shared libraries and services (Stryker)
 - **Production:** JSON logs with request ids, graceful shutdown, gzip, indexes for every hot query, Dockerfile, GitHub Actions CI, ESLint
 - **Docs:** Swagger UI at `/api/docs`, raw OpenAPI 3.0 at `/api/openapi.json`, and a static copy in `docs/openapi.json`
-- **API tester:** a React + Tailwind app in `frontend/` with a screen for every endpoint (see below)
 
 ## Quick start
 
@@ -151,13 +150,9 @@ These adapters have working mock implementations and a single place to plug in t
 - Images and files served by the API can be shown on another domain.
 - For launch, set `CORS_ORIGINS` to the real site addresses, comma-separated.
 
-## API tester (`frontend/`)
+## Dev Tools
 
-`frontend/` is a React + Tailwind CSS app for trying every endpoint in the browser. It reads the
-OpenAPI spec, so each Swagger tag is an area in the sidebar and each endpoint gets a form with its path
-and query fields, a sample body built from the schema, and a response panel. See `frontend/README.md`.
-
-Outside production the backend also mounts two **Dev Tools** routes for it:
+Outside production the backend mounts two **Dev Tools** routes for trying the API from Swagger or Postman:
 
 - `POST /api/v1/dev/login {"role": "super_admin"}` signs in a demo user with any one role
 - `POST /api/v1/dev/seed` adds a demo season, districts, hub, franchises, venue and kit product (once)
